@@ -1,0 +1,2 @@
+# Read by GNU make under MSYS2, which needs LF line endings
+*.mk text eol=lf

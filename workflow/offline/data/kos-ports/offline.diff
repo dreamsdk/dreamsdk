@@ -1,15 +1,19 @@
-diff -ruN kos-ports/scripts/clean.mk kos-ports-offline/scripts/clean.mk
---- kos-ports/scripts/clean.mk	2020-01-18 12:44:11 +0000
-+++ kos-ports-offline/scripts/clean.mk	2020-01-18 16:39:33 +0000
-@@ -5,8 +5,9 @@
- #
+diff -u kos-ports/Makefile kos-ports-offline/Makefile
+--- kos-ports/Makefile	2026-12-29 00:00:00 +0000
++++ kos-ports-offline/Makefile	2026-12-29 00:00:00 +0000
+@@ -80,8 +80,13 @@
  
- clean-dist:
--	@echo "Cleaning up dist files ..."
--	-@rm -rf dist
-+	@echo "Dist files weren't cleaned up as your are using an offline trunk..."
-+#	@echo "Cleaning up dist files ..."
-+#	-@rm -rf dist
+ ${1}/$${${2}_DOWNLOAD_FILE}:
+ 	mkdir -p ${1}
+-	@echo "Fetching $${${2}_DOWNLOAD_URL} ..." ; \
+-	(cd ${1} ; $${${2}_FETCH_CMD} "$${${2}_DOWNLOAD_URL}")
++	@if [ -f "${KOS_PORTS}/${2}/distfiles/$${${2}_DOWNLOAD_FILE}" ] ; then \
++		echo "Using the offline archive for ${2} ..." ; \
++		cp "${KOS_PORTS}/${2}/distfiles/$${${2}_DOWNLOAD_FILE}" "$$@" ; \
++	else \
++		echo "Fetching $${${2}_DOWNLOAD_URL} ..." ; \
++		(cd ${1} ; $${${2}_FETCH_CMD} "$${${2}_DOWNLOAD_URL}") ; \
++	fi
  
- clean-build:
- 	@echo "Cleaning up build directories ..."
+ ${1}/.stamp_extracted: ${1}/$${${2}_DOWNLOAD_FILE} ${1}/.stamp_downloaded
+ 	mkdir -p $${${2}_DISTFILE_DIR}

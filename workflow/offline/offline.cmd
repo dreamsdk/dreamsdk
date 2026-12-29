@@ -123,7 +123,6 @@ goto kosports
 rem KallistiOS Ports
 :kosports
 set KOS_PORTS_PATCH_DIR=%BASE_DIR%\data\kos-ports
-set KOS_PORTS_UTILS_DIR=%KOS_PORTS_INPUT_DIR%\utils
 call :log Processing: KallistiOS Ports
 
 call :git %LIB_INPUT_DIR% kos-ports %KALLISTI_PORTS_URL%
@@ -132,13 +131,11 @@ call :log * Version: %VERSION_KOS_PORTS%
 call :remove_dir_tree %KOS_PORTS_OUTPUT_DIR%
 
 rem Download all KallistiOS Ports at once
-call :patch %KOS_PORTS_INPUT_DIR% %KOS_PORTS_PATCH_DIR%\fetch.diff
-
-rem Downloading all
-set FETCH_ALL=%KOS_PORTS_UTILS_DIR%\fetch-all.sh
+set FETCH_ALL=%KOS_PORTS_PATCH_DIR%\fetch-all.mk
 call :win2unix FETCH_ALL
-cd /D %KOS_PORTS_UTILS_DIR%
-%RUNNER% %FETCH_ALL% >> %LOG_FILE% 2>&1
+set FETCH_ALL_DIR=%KOS_PORTS_INPUT_DIR%
+call :win2unix FETCH_ALL_DIR
+%RUNNER% "make -j 8 --output-sync=target -C '%FETCH_ALL_DIR%' -f '%FETCH_ALL%'" >> %LOG_FILE% 2>&1
 if errorlevel 1 goto err_fetch_failed
 call :wait
 
@@ -146,7 +143,7 @@ rem Copy everything
 call :copy %KOS_PORTS_INPUT_DIR% %KOS_PORTS_OUTPUT_DIR% %VERSION_KOS_PORTS%
 if errorlevel 1 goto err_copy
 call :patch %KOS_PORTS_OUTPUT_DIR% %KOS_PORTS_PATCH_DIR%\offline.diff
-call :patchreverse %KOS_PORTS_OUTPUT_DIR% %KOS_PORTS_PATCH_DIR%\fetch.diff
+if errorlevel 1 goto err_patch
 call :setver "kos-ports ##version##" "kos-ports %VERSION_KOS_PORTS%" "%KOS_PORTS_OUTPUT_DIR%"
 call :setver "KallistiOS ##version##" "KallistiOS %VERSION_KOS_PORTS%" "%KOS_PORTS_OUTPUT_DIR%"
 call :setver "KOS ##version##" "KOS %VERSION_KOS_PORTS%" "%KOS_PORTS_OUTPUT_DIR%"
@@ -248,6 +245,11 @@ goto end
 :err_fetch_failed
 call :err Failed to download the KallistiOS Ports sources.
 call :log A working DreamSDK installation is required to run this script.
+call :log See "%LOG_FILE%" for details.
+goto end
+
+:err_patch
+call :err Failed to patch the KallistiOS Ports sources for the offline mode.
 call :log See "%LOG_FILE%" for details.
 goto end
 
@@ -365,10 +367,6 @@ goto :EOF
 
 :patch
 %PATCH% --no-backup-if-mismatch --ignore-whitespace --fuzz 3 -N -d %1 -p1 -r - < %2 >> %LOG_FILE% 2>&1
-goto :EOF
-
-:patchreverse
-%PATCH% --no-backup-if-mismatch --ignore-whitespace --fuzz 3 --reverse -N -d %1 -p1 -r - < %2 >> %LOG_FILE% 2>&1
 goto :EOF
 
 :warn
