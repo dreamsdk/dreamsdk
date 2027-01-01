@@ -159,9 +159,9 @@ if exist %SETUP_OUTPUT_ZIP_PATH% goto err_generated_zip
 call :generate_autorun_inf "%APPID%"
 
 :adding_extra_files
-set DREAMSDK_INPUT_DIR=%SYSTEM_OBJECTS_INPUT_DIR%\common\opt\dreamsdk
-copy /B %DREAMSDK_INPUT_DIR%\getstart.rtf %IMAGE_OUTPUT_DIR%\readme.rtf >> %LOG_FILE% 2>&1
-copy /B %DREAMSDK_INPUT_DIR%\LICENSE %IMAGE_OUTPUT_DIR%\license.txt >> %LOG_FILE% 2>&1
+set DREAMSDK_DOCS_INPUT_DIR=%SYSTEM_OBJECTS_INPUT_DIR%\files\common\opt\dreamsdk\docs
+call :copy %DREAMSDK_DOCS_INPUT_DIR%\getstart %IMAGE_OUTPUT_DIR%\getstart
+copy /B %DREAMSDK_DOCS_INPUT_DIR%\LICENSE %IMAGE_OUTPUT_DIR%\license.txt >> %LOG_FILE% 2>&1
 copy /B %DOCUMENTATION_INPUT_DIR%\bin\dreamsdk.chm %IMAGE_OUTPUT_DIR%\dreamsdk.chm >> %LOG_FILE% 2>&1
 echo %SETUP_OUTPUT_BASE_FILE% > %DISC_ID_DIZ%
 echo Build %PACKAGE_BUILD_VERSION% (%TIMESTAMP%) >> %DISC_ID_DIZ%
